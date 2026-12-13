@@ -9,1027 +9,587 @@
 <meta name="theme-color" content="#050505">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z' fill='%23E8E8E8'/%3E%3C/svg%3E">
 <style>
-  :root{
-    --bg:#050505;
-    --panel:#0a0a0a;
-    --line:#161616;
-    --line-strong:#232323;
-    --fg:#ececec;
-    --fg-2:#9a9a9a;
-    --fg-3:#5e5e5e;
-    --fg-4:#3a3a3a;
-    --accent:#a99bff;
-    --accent-text:#c9bfff;
-    --accent-soft:rgba(169,155,255,.09);
-    --danger:#ff7b72;
-    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
-    --serif:"Songti SC","Noto Serif SC","Source Han Serif SC",Georgia,serif;
-  }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  [hidden]{display:none!important}
-  html{background:var(--bg);color-scheme:dark}
-  body{
-    margin:0;background:var(--bg);color:var(--fg);
-    font:15.5px/1.75 var(--sans);
-    -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;
-    min-height:100dvh;
-  }
-  ::selection{background:rgba(169,155,255,.28);color:#fff}
-  button{font-family:inherit}
-  button,input,textarea{color:inherit}
-  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
-
-  .wrap{max-width:620px;margin:0 auto;padding:calc(26px + env(safe-area-inset-top)) 20px calc(88px + env(safe-area-inset-bottom))}
-
-  /* ---------- header ---------- */
-  .top{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 26px}
-  .brand{display:flex;align-items:center;gap:9px;font-family:var(--serif);font-size:19px;letter-spacing:.2em;color:#e9e9e9;font-weight:400}
-  .brand .logo{color:var(--accent);opacity:.9;flex:none}
-  .topnav{position:relative;display:flex;align-items:center;gap:2px}
-  .nav-btn{
-    appearance:none;background:none;border:0;color:var(--fg-2);
-    font-size:13px;letter-spacing:.04em;padding:6px 9px;border-radius:8px;cursor:pointer;
-    transition:color .15s ease,background-color .15s ease;
-  }
-  .nav-btn:hover{color:var(--fg);background:rgba(255,255,255,.03)}
-  .nav-btn.more{font-size:15px;line-height:1;letter-spacing:0;padding:6px 10px}
-
-  .menu{
-    position:absolute;top:38px;right:0;z-index:40;min-width:152px;
-    background:#0c0c0c;border:1px solid #1e1e1e;border-radius:12px;padding:6px;
-    box-shadow:0 18px 44px rgba(0,0,0,.65);
-    animation:pop .16s ease-out both;
-  }
-  .menu button{
-    display:block;width:100%;text-align:left;background:none;border:0;
-    color:#c9c9c9;font-size:13px;padding:8px 10px;border-radius:8px;cursor:pointer;
-  }
-  .menu button:hover{background:#151515;color:#fff}
-  .menu button.danger{color:#c58f8a}
-  .menu button.danger:hover{color:var(--danger);background:rgba(255,123,114,.07)}
-
-  /* ---------- composer ---------- */
-  .composer{
-    background:var(--panel);border:1px solid var(--line);border-radius:16px;
-    padding:14px 14px 12px;transition:border-color .2s ease;
-  }
-  .composer:focus-within{border-color:#262626}
-  .composer.shake{animation:shake .3s ease}
-  #dreamInput{
-    display:block;width:100%;min-height:82px;max-height:360px;overflow-y:auto;
-    background:transparent;border:0;outline:none;resize:none;
-    font:inherit;line-height:1.7;color:var(--fg);
-    padding:2px 2px 8px;
-  }
-  #dreamInput::placeholder{color:#474747}
-  .composer-bar{display:flex;align-items:center;gap:8px;min-width:0}
-  .datefield{
-    position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;
-    height:30px;padding:0 11px;border:1px solid var(--line);border-radius:999px;
-    color:var(--fg-2);font-size:12.5px;white-space:nowrap;cursor:pointer;
-    transition:border-color .15s ease,color .15s ease;
-  }
-  .datefield:hover{border-color:var(--line-strong);color:var(--fg)}
-  .datefield:focus-within{border-color:var(--accent)}
-  .datefield input{
-    position:absolute;inset:0;width:100%;height:100%;opacity:0;
-    border:0;padding:0;cursor:pointer;font-size:16px;
-  }
-
-  .chips{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0;overscroll-behavior-x:contain}
-  .chips::-webkit-scrollbar{display:none}
-  .chips.fade-right{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent)}
-  .chips.fade-left{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 18px),transparent)}
-  .chips.fade-left.fade-right{-webkit-mask-image:linear-gradient(to right,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(to right,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
-  .composer .chips{flex:1 1 auto;padding:2px 1px}
-  .chip{
-    appearance:none;flex:none;background:transparent;border:1px solid var(--line);
-    color:#8f8f8f;font-size:12.5px;line-height:1;height:30px;padding:0 12px;border-radius:999px;
-    cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;
-    transition:color .15s ease,border-color .15s ease,background-color .15s ease;
-  }
-  .chip:hover{color:#d6d6d6;border-color:var(--line-strong)}
-  .chip.is-on{color:var(--accent-text);border-color:rgba(169,155,255,.55);background:var(--accent-soft)}
-  .chip-count{font-size:11px;color:var(--fg-3);font-variant-numeric:tabular-nums;letter-spacing:0}
-  .chip.is-on .chip-count{color:rgba(201,191,255,.62)}
-  .composer-actions{margin-left:auto;display:flex;align-items:center;gap:4px;flex:none}
-  .btn{
-    appearance:none;border:0;border-radius:999px;cursor:pointer;
-    font-size:13px;letter-spacing:.02em;padding:7px 16px;line-height:1.2;
-    background:#e9e9e9;color:#000;transition:opacity .15s ease,transform .1s ease;
-  }
-  .btn:hover{opacity:.86}
-  .btn:active{transform:scale(.98)}
-  .btn.ghost{background:transparent;color:var(--fg-2);padding:7px 10px}
-  .btn.ghost:hover{color:var(--fg);opacity:1}
-  .btn.danger{background:transparent;color:var(--danger);border:1px solid rgba(255,123,114,.35);padding:7px 15px}
-  .btn.danger:hover{background:rgba(255,123,114,.08);opacity:1}
-
-  /* ---------- filters / list ---------- */
-  .filterbar{margin-top:20px}
-  .filterbar .chips{padding:0 1px}
-  .list{margin-top:6px}
-  .dream{padding:19px 2px 17px;border-bottom:1px solid var(--line);animation:rise .3s ease both}
-  .dream:last-child{border-bottom:0}
-  .dream-meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--fg-3);letter-spacing:.03em;font-variant-numeric:tabular-nums}
-  .dream-meta .sep{color:#303030}
-  .dream-cat{color:#8e8e8e;letter-spacing:.02em}
-  .dream-text{margin:7px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;color:#e4e4e4}
-  .dream-actions{display:flex;justify-content:flex-end;gap:16px;margin-top:9px;opacity:0;transition:opacity .18s ease}
-  .dream:hover .dream-actions,.dream:focus-within .dream-actions{opacity:1}
-  .link-btn{
-    appearance:none;background:none;border:0;padding:2px 0;cursor:pointer;
-    color:#666;font-size:12px;letter-spacing:.04em;transition:color .15s ease;
-  }
-  .link-btn:hover{color:var(--accent-text)}
-  .link-btn.danger:hover{color:var(--danger)}
-  @media (hover:none){.dream-actions{opacity:1}}
-
-  .empty{padding:86px 0 48px;text-align:center;color:var(--fg-3)}
-  .empty-moon{font-size:26px;line-height:1;color:#2a2a2a;margin-bottom:18px}
-  .empty-title{margin:0;font-size:14px;letter-spacing:.18em;color:#6d6d6d}
-  .empty-text{margin:9px 0 0;font-size:12.5px;color:#454545;letter-spacing:.04em}
-  .foot{margin-top:56px;text-align:center;font-size:11px;color:#3d3d3d;letter-spacing:.08em}
-
-  /* ---------- modals ---------- */
-  .modal{
-    position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
-    padding:20px;background:rgba(0,0,0,.74);animation:fade .16s ease both;
-  }
-  .modal-card{
-    width:min(420px,100%);max-height:min(78dvh,620px);overflow:auto;
-    background:#0a0a0a;border:1px solid #1e1e1e;border-radius:18px;padding:18px 18px 16px;
-    animation:pop .18s ease-out both;outline:none;
-  }
-  .modal-card.small{width:min(360px,100%);padding:20px;animation:pop .18s ease-out both}
-  .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-  .modal-head h2{margin:0;font-size:15px;font-weight:500;letter-spacing:.12em;color:#e8e8e8}
-  .icon-btn{
-    appearance:none;background:none;border:0;color:var(--fg-3);cursor:pointer;
-    font-size:18px;line-height:1;padding:4px 6px;border-radius:8px;
-  }
-  .icon-btn:hover{color:var(--fg)}
-
-  .cat-row{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid #131313}
-  .cat-row:last-child{border-bottom:0}
-  .cat-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:#dcdcdc}
-  .cat-count{flex:none;font-size:12px;color:var(--fg-3);font-variant-numeric:tabular-nums}
-  .cat-actions{flex:none;display:flex;gap:12px}
-  .cat-btn{
-    appearance:none;background:none;border:0;padding:2px 0;cursor:pointer;
-    font-size:12px;color:#6d6d6d;letter-spacing:.04em;
-  }
-  .cat-btn:hover{color:var(--accent-text)}
-  .cat-btn.del:hover{color:var(--danger)}
-  .cat-edit{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
-  .cat-rename{
-    flex:1;min-width:0;background:#101010;border:1px solid #262626;border-radius:8px;
-    padding:6px 9px;font-size:14px;outline:none;
-  }
-  .cat-rename:focus{border-color:var(--accent)}
-  .cat-add{display:flex;gap:8px;margin-top:14px}
-  .cat-add input{
-    flex:1;min-width:0;background:#0f0f0f;border:1px solid #1e1e1e;border-radius:10px;
-    padding:9px 11px;font-size:13.5px;outline:none;transition:border-color .15s ease;
-  }
-  .cat-add input::placeholder{color:#4c4c4c}
-  .cat-add input:focus{border-color:var(--accent)}
-  .cat-add .btn{padding:8px 16px}
-  .confirm-text{margin:2px 0 18px;font-size:14px;line-height:1.7;color:#d8d8d8}
-  .modal-actions{display:flex;justify-content:flex-end;gap:8px}
-
-  .toast{
-    position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));z-index:60;
-    transform:translate(-50%,10px);opacity:0;pointer-events:none;
-    background:#111;border:1px solid #262626;color:#e4e4e4;
-    font-size:13px;letter-spacing:.02em;padding:8px 16px;border-radius:999px;
-    box-shadow:0 12px 32px rgba(0,0,0,.6);max-width:calc(100vw - 40px);
-    transition:opacity .18s ease,transform .18s ease;
-  }
-  .toast.show{opacity:1;transform:translate(-50%,0)}
-
-  @keyframes rise{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-  @keyframes pop{from{opacity:0;transform:translateY(4px) scale(.99)}to{opacity:1;transform:none}}
-  @keyframes fade{from{opacity:0}to{opacity:1}}
-  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
-
-  @media (max-width:480px){
-    .wrap{padding:calc(20px + env(safe-area-inset-top)) 16px calc(84px + env(safe-area-inset-bottom))}
-    .top{padding-bottom:20px}
-    .composer{padding:13px 12px 11px}
-    .brand{font-size:18px}
-    .dream{padding:17px 1px 15px}
-    .composer-bar{gap:6px}
-    .chip{height:28px;padding:0 10px;font-size:12px}
-    .datefield{height:28px;padding:0 10px;font-size:12px}
-    .btn{font-size:12.5px;padding:7px 14px}
-    .composer-actions{gap:2px}
-  }
-  @media (prefers-reduced-motion:reduce){
-    *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
-  }
+:root{color-scheme:dark;--bg:#050506;--panel:#0c0c0e;--line:#242428;--faint:#85858e;--soft:#adadb5;--ink:#ededf0;--paper:#eaeaf0;--serif:'Songti SC','STSong','Noto Serif CJK SC','Noto Serif SC',serif;font:15px/1.55 system-ui,'PingFang SC','Microsoft YaHei',sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}body,h1,h2,p{margin:0}body{display:flex;height:100vh;height:100dvh;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit;min-width:0;border:0;background:none;border-radius:0;padding:0}button,select{cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background .16s,color .16s;flex-shrink:0}button:focus-visible,select:focus-visible{outline:2px solid #ababbd;outline-offset:2px}input,textarea{outline:none;caret-color:white}input::placeholder,textarea::placeholder{color:#787880}button:active{opacity:.78}svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}option{background:#161618;color:white}
+.icon{width:36px;height:36px;border-radius:50%;color:var(--soft)}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.muted{color:var(--faint);font-size:13px}.danger{color:#df9897!important}.primary{background:var(--paper);color:#111115;border-radius:30px;font-weight:550;padding:8px 21px;font-size:14px;min-height:38px}.plain{color:var(--soft);padding:7px 4px;font-size:14px}.brand{font:500 21px/1.4 var(--serif);letter-spacing:.14em;gap:11px;display:flex;align-items:center}.brand svg{width:24px;height:24px;stroke-width:1.35}
+aside{width:clamp(260px,22vw,316px);flex:none;background:#0a0a0c;border-right:1px solid #1c1c20;display:flex;flex-direction:column;padding:calc(25px + env(safe-area-inset-top)) 17px env(safe-area-inset-bottom);z-index:4}
+.sideHead{padding:0 4px 0 11px;margin-bottom:35px}.sideTools{padding:0 4px 8px 12px}.sideTools button{color:#a1a1ab;font-size:13px;max-width:100%;height:32px}.sideTools svg{width:14px}.cut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sideTools label{display:flex;align-items:center;position:relative;max-width:100%;color:#a6a6ae;font-size:13px;gap:6px;padding:6px 0}.sideTools select{position:absolute;inset:0;opacity:0;width:100%}.sideTools label:focus-within{color:white}
+#entries{overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:#29292d transparent;padding-bottom:25px}.entry{width:100%;text-align:left;justify-content:flex-start;padding:13px 12px;border-radius:9px;gap:16px;color:#d1d1d8;font-size:14px}.entry time{font:12px/1.5 system-ui;font-variant-numeric:tabular-nums;color:#909099;flex:none}.entry[aria-current=true]{background:#1b1b20;color:white}.year,#empty{padding:12px;color:#808089;font-size:13px}.year{padding-top:24px;font-size:12px}
+main{min-width:0;flex:1;position:relative;overflow:auto;scrollbar-color:#27272b transparent;scrollbar-width:thin}#home{min-height:100%;display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden}.mobileHead,#veil,#closeSide{display:none}
+#scene{position:absolute;pointer-events:none;z-index:-1;width:min(820px,125%,104vh);height:auto;top:45%;left:50%;transform:translate(-50%,-50%)}
+#record{position:absolute;top:calc(45% + min(150px,23vw,19vh));left:50%;transform:translate(-50%,-50%);gap:12px;height:49px;min-width:148px;font-size:16px;letter-spacing:.18em;padding:0 23px 0 25px;font-weight:500;background:#f0f0f3;color:#101014;box-shadow:0 3px 36px #c2c2ff0a}#record svg{width:18px;height:18px;stroke-width:1.7}
+#editor{max-width:782px;margin:auto;padding:0 42px calc(70px + env(safe-area-inset-bottom))}.top{position:sticky;top:0;z-index:2;background:var(--bg);padding:calc(22px + env(safe-area-inset-top)) 0 18px;margin-bottom:16px}.top .plain{margin-left:-4px}.top svg{width:17px}.title{font:500 32px/1.6 var(--serif);letter-spacing:.035em;width:100%}.title::placeholder{color:#87878f}
+.meta{margin:10px 0 25px;gap:18px;font-size:14px;color:var(--soft);flex-wrap:wrap}.meta label{display:flex;align-items:center;gap:7px;min-width:0;max-width:100%}.meta svg{width:16px;height:16px;color:#92929e}.meta select{max-width:160px;appearance:none}.meta input{width:136px;cursor:pointer}.meta input::-webkit-calendar-picker-indicator{opacity:.65;cursor:pointer}
+.fields{border-block:1px solid var(--line);padding:10px 0}.field{display:flex;align-items:center;gap:14px;padding:9px 0;min-height:50px}.label{min-width:90px;font-size:14px;color:#c5c5ce;flex:none}.choices,.options{display:flex;gap:7px;flex-wrap:wrap;min-width:0}.choices button,.chip,.add{background:#111114;border-radius:8px;color:#acacb7;padding:7px 14px;font-size:13px;min-height:34px;overflow-wrap:anywhere}.choices button[aria-pressed=true],.chip[aria-pressed=true]{background:#303036;color:#fff;box-shadow:inset 0 0 0 1px #48484f}.binary{display:flex;flex-wrap:wrap;gap:8px 30px;padding:4px 0}.binary .field{gap:12px}.binary .field:not(:first-child) .label,dialog .label{min-width:0}.binary .choices,.yesno{gap:2px;background:#101013;padding:3px;border-radius:9px}.binary button,.yesno button{min-width:40px;min-height:30px;padding:4px 10px;background:none;border-radius:7px}.detail{padding:6px 0 10px}.detail .label{color:var(--faint);font-size:13px}.moodRow{align-items:baseline}.add{border:1px dashed #37373f;background:none;padding:6px 11px;gap:5px}.add svg{width:15px;height:15px}#manageMoods{width:35px;padding:0}
+h2{font-weight:500;font-size:16px;letter-spacing:.06em}.block{margin-top:30px}.line{border-bottom:1px solid var(--line);width:100%;font-size:15px;padding:10px 0;transition:border-color .2s}.line:focus{border-color:#777780}.location{margin-top:5px;display:flex;align-items:center;gap:24px}.location .field{flex:none;gap:10px}.location .label{min-width:0;color:var(--soft);font-size:13px}.location .choices{flex-wrap:nowrap}
+#people{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(185px,100%),1fr));gap:10px}#people:not(:empty){margin-top:14px}.person{background:#101013;padding:14px 16px;border:1px solid var(--line);border-radius:12px;display:block;text-align:left}.person span{display:block}.person small{display:block;color:#90909b;margin-top:5px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.story{margin-top:14px;border:1px solid #27272d;border-radius:14px;overflow:hidden;background:#0a0a0c}.story:focus-within{border-color:#414149}.tools{display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:7px 9px;border-bottom:1px solid #202024}.tools button{font-size:13px;min-height:32px;padding:4px 9px;color:var(--soft);border-radius:6px}.tools svg{width:15px;height:15px}#symbols{border-top:1px solid var(--line);border-bottom:none}#symbols button{font-size:18px;min-width:36px}#content{resize:vertical;width:100%;min-height:210px;padding:17px 19px;display:block;line-height:1.95;font-size:16px}#remove{margin-top:25px}
+dialog{background:#131316;color:var(--ink);border:1px solid #303036;border-radius:20px;padding:22px 24px 24px;width:min(410px,calc(100% - 32px));max-height:88dvh;overflow:auto;box-shadow:0 30px 100px #0009}dialog::backdrop{background:#000a;backdrop-filter:blur(4px)}dialog h2{font-size:18px}dialog header{margin-bottom:18px}dialog header .icon{margin-right:-8px}dialog footer{display:flex;justify-content:flex-end;align-items:center;gap:18px;margin-top:23px}dialog p{color:var(--soft);overflow-wrap:anywhere}.menuItem,.manageRow{display:flex;width:100%;padding:11px 8px;border-radius:8px;justify-content:flex-start;gap:13px;text-align:left}.menuItem svg{color:var(--soft)}.manageRow{justify-content:space-between;padding:5px 0}.manageRow span{overflow-wrap:anywhere}.manageRow .row{gap:0;flex-shrink:0}.manageRow svg{width:16px}.manageForm{margin-top:14px}.manageForm input{flex:1}#managerError{color:#efa6a6;font-size:13px;margin-top:7px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}.cardForm label{display:block;color:var(--soft);font-size:13px;margin-bottom:16px}.cardForm input,.cardForm textarea{display:block;color:var(--ink);font-size:16px;resize:vertical}.cardForm .field{justify-content:space-between}#dropPerson{margin-right:auto}
+#toast{position:fixed;bottom:calc(26px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:6;background:#29292e;border:1px solid #36363d;color:white;font-size:14px;padding:10px 20px;border-radius:20px;text-align:center;max-width:90vw;width:max-content}
+@media(hover:hover){.entry:hover,.icon:hover,.person:hover,.menuItem:hover,.tools button:hover,.choices button:hover,.chip:hover,.add:hover{background:#202025;color:white}.plain:hover{color:white}.primary:hover,#record:hover{background:white}}
+@media(max-width:1000px){.binary{gap:4px 20px}.binary .field{gap:8px}.binary .field:first-child .label{min-width:0}#editor{padding-inline:28px}}
+@media(max-width:800px){aside{display:none;position:fixed;inset:0 auto 0 0;width:min(86vw,325px);padding-top:calc(16px + env(safe-area-inset-top))}body.open aside{display:flex}body.open #veil{display:block;position:fixed;inset:0;z-index:3;background:#000a}#closeSide{display:flex}.mobileHead{display:flex;position:absolute;top:calc(16px + env(safe-area-inset-top));left:17px;gap:10px;align-items:center}.mobileHead .icon{color:#d4d4de}.mobileHead .icon svg{width:22px;height:22px}.mobileHead .brand{font-size:19px}#scene{width:min(144vw,93vh)}#record{top:calc(45% + min(29vw,18vh));min-width:138px;height:47px}}
+@media(max-width:610px){#editor{padding-inline:20px}.top{padding-block:calc(14px + env(safe-area-inset-top)) 13px;margin-bottom:8px}.title{font-size:27px}.meta{margin-bottom:19px}.meta select,.meta input,.line{font-size:16px}.meta input{width:143px}.meta select{max-width:min(110px,calc(100vw - 245px))}.field{gap:9px}.field:not(.binary .field,.location .field,dialog .field){align-items:flex-start;flex-direction:column}.choices,.options{gap:6px}.choices button,.chip{padding:7px 11px}.binary{display:block}.binary .field,.location .field{justify-content:space-between;padding:6px 0}.binary button,.yesno button{min-width:49px}.binary .choices,.yesno{gap:2px}.location{display:block}.location .field{padding-top:13px}.location .label{font-size:14px}.block{margin-top:25px}.tools{gap:0;padding:5px}.tools button{font-size:12px;padding:6px 7px;gap:4px}.tools svg{display:none}#content{padding:14px}.story{margin-top:12px}dialog{padding:18px 20px 21px}.meta{gap:12px}.primary{min-height:40px}.manageForm input{font-size:16px}}
+@media(max-width:365px){#editor{padding-inline:15px}#progress button{font-size:12px;padding-inline:8px}#moods{gap:5px}.chip{font-size:12px;padding-inline:8px}.tools button{padding-inline:5px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div class="brand">
-      <svg class="logo" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5 8.6 8.6 0 1 0 20.5 14.6Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
-      <span>梦簿</span>
-    </div>
-    <nav class="topnav" aria-label="更多操作">
-      <button type="button" class="nav-btn" id="btnCategories">分类</button>
-      <button type="button" class="nav-btn more" id="btnMore" aria-haspopup="true" aria-expanded="false" aria-label="更多操作">⋯</button>
-      <div class="menu" id="menu" hidden>
-        <button type="button" data-menu="export">导出数据</button>
-        <button type="button" data-menu="import">导入数据</button>
-        <button type="button" data-menu="clear" class="danger">清空全部记录</button>
-      </div>
-    </nav>
-  </header>
-
-  <main>
-    <section class="composer" id="composer" aria-label="记录一场梦">
-      <textarea id="dreamInput" rows="2" placeholder="写下你还记得的梦…" aria-label="梦境内容"></textarea>
-      <div class="composer-bar">
-        <div class="datefield" id="dateField">
-          <span id="dateLabel">今天</span>
-          <input type="date" id="dreamDate" aria-label="梦的日期">
-        </div>
-        <div class="chips" id="composerChips" role="group" aria-label="选择分类"></div>
-        <div class="composer-actions">
-          <button type="button" class="btn ghost" id="cancelEdit" hidden>取消</button>
-          <button type="button" class="btn" id="saveBtn">记下</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="filterbar" aria-label="筛选">
-      <div class="chips" id="filterChips" role="group" aria-label="按分类筛选"></div>
-    </section>
-
-    <section class="list" id="dreamList" aria-live="polite"></section>
-
-    <section class="empty" id="emptyState" hidden>
-      <div class="empty-moon" aria-hidden="true">☾</div>
-      <p class="empty-title" id="emptyTitle">还没有记录</p>
-      <p class="empty-text" id="emptyText">梦醒时，趁还记得。</p>
-    </section>
-  </main>
-
-  <footer class="foot">记录仅存于本机浏览器 · 可用「导出」备份</footer>
-</div>
-
-<div class="modal" id="catModal" hidden>
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="catTitle" tabindex="-1">
-    <div class="modal-head">
-      <h2 id="catTitle">分类</h2>
-      <button type="button" class="icon-btn" data-close aria-label="关闭">×</button>
-    </div>
-    <div class="cat-list" id="catList"></div>
-    <form class="cat-add" id="catAddForm" autocomplete="off">
-      <input id="catAddInput" maxlength="12" placeholder="新分类名称" aria-label="新分类名称">
-      <button type="submit" class="btn">添加</button>
-    </form>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0"><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.7 14.2A9 9 0 0 1 9.8 3.3a9 9 0 1 0 10.9 10.9ZM17 3v6m-3-3h6" /></symbol><symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3"/></symbol><symbol id="i-side" viewBox="0 0 24 24"><path d="M5 3.5h14q2 0 2 2v13q0 2-2 2H5q-2 0-2-2v-13q0-2 2-2ZM9 4v16" /></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" /></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M15 5l4 4M4 20l4.5-1L21 6.5 17.5 3 5 15.5 4 20Z" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></symbol><symbol id="i-cal" viewBox="0 0 24 24"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM3 10h18M8 3v4m8-4v4" /></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 3v9l9 9 9-9-9-9H3ZM8 8h.1" /></symbol><symbol id="i-shift" viewBox="0 0 24 24"><path d="M3 7h17l-4-4m5 14H4l4 4" /></symbol><symbol id="i-person" viewBox="0 0 24 24"><path d="M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM3 21v-2a7 6 0 0 1 14 0v2m2-14v6m-3-3h6" /></symbol><symbol id="i-scene" viewBox="0 0 24 24"><path d="M3 18l6-10 4 6 3-4 5 8H3ZM17 4h.1" /></symbol><symbol id="i-export" viewBox="0 0 24 24"><path d="M4 16v5h16v-5M12 3v13m-5-5 5 5 5-5" /></symbol><symbol id="i-import" viewBox="0 0 24 24"><path d="M4 16v5h16v-5M12 16V3m-5 5 5-5 5 5" /></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7" /></symbol></svg>
+<div id="veil"></div>
+<aside id="sidebar" aria-label="梦境侧栏">
+  <div class="row between sideHead">
+    <button class="brand" id="homeLink" aria-label="梦簿首页"><svg aria-hidden="true"><use href="#i-moon"/></svg> 梦簿</button>
+    <div class="row"><button class="icon" id="more" aria-label="分类与备份"><svg aria-hidden="true"><use href="#i-more"/></svg></button><button id="closeSide" class="icon" aria-label="关闭侧栏"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   </div>
-</div>
-
-<div class="modal" id="confirmModal" hidden>
-  <div class="modal-card small" role="alertdialog" aria-modal="true" aria-labelledby="confirmText" tabindex="-1">
-    <p class="confirm-text" id="confirmText"></p>
-    <div class="modal-actions">
-      <button type="button" class="btn ghost" id="confirmCancel">取消</button>
-      <button type="button" class="btn danger" id="confirmOk">删除</button>
+  <div class="sideTools"><label><span class="cut" id="filterName">全部梦境</span><svg aria-hidden="true"><use href="#i-down"/></svg><select aria-label="按分类筛选" id="filter"></select></label></div>
+  <nav id="entries" aria-label="已记录的梦境"></nav>
+</aside>
+<main id="main">
+  <section id="home" aria-label="梦簿首页">
+    <div class="mobileHead"><button class="icon" id="showSide" aria-label="打开梦境侧栏" aria-controls="sidebar" aria-expanded="false"><svg aria-hidden="true"><use href="#i-side"/></svg></button><span class="brand">梦簿</span></div>
+    <canvas id="scene" width="1640" height="1120" aria-hidden="true"></canvas>
+    <button class="primary" id="record"><svg aria-hidden="true"><use href="#i-pen"/></svg> 记录</button>
+  </section>
+  <section id="editor" hidden aria-label="编辑梦境">
+    <header class="top row between"><button class="plain" id="back"><svg aria-hidden="true"><use href="#i-left"/></svg> 返回</button><button class="primary" id="save">保存</button></header>
+    <input id="title" aria-label="名称" class="title" placeholder="梦境名称" autocomplete="off">
+    <div class="meta row">
+      <label><input type="date" id="date" aria-label="日期" max="9999-12-31" required></label>
+      <label><svg aria-hidden="true"><use href="#i-tag"/></svg><select id="category" aria-label="分类"></select><svg aria-hidden="true"><use href="#i-down"/></svg></label>
     </div>
+    <div class="fields">
+      <div class="field"><span class="label">梦境进度</span><div class="choices" id="progress" role="group" aria-label="梦境进度"></div></div>
+      <div class="binary">
+        <div class="field"><span class="label">重复梦</span><div id="repeat" role="group" aria-label="重复梦" class="choices"></div></div>
+        <div class="field"><span class="label">清醒梦</span><div id="lucid" role="group" aria-label="清醒梦" class="choices"></div></div>
+        <div class="field"><span class="label" title="出现超自然或超现实因素">奇幻梦</span><div id="fantasy" role="group" aria-label="奇幻梦，出现超自然或超现实因素" class="choices"></div></div>
+      </div>
+      <div id="repeatRow" class="field detail" hidden><span class="label">重复方式</span><div id="repeatType" class="choices" role="group" aria-label="重复方式"></div></div>
+      <div class="field moodRow"><span class="label">情绪</span><div class="options" id="moods"></div></div>
+    </div>
+    <section class="block"><h2>地点</h2>
+      <div class="location"><input class="line" aria-label="地点" id="place" placeholder="梦发生在哪里？">
+        <div class="field"><span class="label">现实中的地点</span><div id="realPlace" class="choices yesno" role="group" aria-label="现实中的地点"></div></div>
+      </div>
+      <div class="field detail" id="placeRow" hidden><span class="label">与现实对比</span><div id="placeType" class="choices" role="group" aria-label="与现实对比"></div></div>
+    </section>
+    <section class="block"><div class="row between"><h2>人物</h2><button class="add" id="addPerson"><svg aria-hidden="true"><use href="#i-plus"/></svg> 添加人物</button></div><div id="people"></div></section>
+    <section class="block"><h2>事情经过</h2>
+      <div class="story">
+        <div class="tools" id="markers"><button data-mark="视角跳转"><svg aria-hidden="true"><use href="#i-shift"/></svg> 视角跳转</button><button data-mark="人物出现"><svg aria-hidden="true"><use href="#i-person"/></svg> 人物出现</button><button data-mark="场景变化"><svg aria-hidden="true"><use href="#i-scene"/></svg> 场景变化</button><button id="toggleSymbols" aria-expanded="false" aria-controls="symbols">符号 <svg aria-hidden="true"><use href="#i-down"/></svg></button></div>
+        <div class="tools" id="symbols" hidden></div>
+        <textarea id="content" aria-label="事情经过" placeholder="写下还记得的片段…"></textarea>
+      </div>
+    </section>
+    <div class="row between"><button class="plain danger" id="remove">删除梦境</button></div>
+  </section>
+</main>
+<dialog id="menu" aria-label="分类与备份">
+  <header class="row between"><h2>分类与备份</h2><button class="icon" aria-label="关闭" data-close><svg aria-hidden="true"><use href="#i-x"/></svg></button></header>
+  <button class="menuItem" id="categories"><svg aria-hidden="true"><use href="#i-tag"/></svg> 管理分类</button>
+  <button class="menuItem" id="export"><svg aria-hidden="true"><use href="#i-export"/></svg> 导出备份</button>
+  <button class="menuItem" id="import"><svg aria-hidden="true"><use href="#i-import"/></svg> 导入备份</button>
+  <p class="muted" style="margin:19px 8px 0">梦境仅保存在此浏览器中。</p>
+</dialog>
+<dialog id="manager" aria-labelledby="managerTitle">
+  <header class="row between"><h2 id="managerTitle"></h2><button class="icon" data-close aria-label="关闭"><svg aria-hidden="true"><use href="#i-x"/></svg></button></header>
+  <div id="manageList"></div>
+  <form class="row manageForm" id="addValue"><input class="line" id="value" maxlength="24" required autocomplete="off"><button class="primary" id="commitValue">添加</button></form>
+  <p id="managerError" role="alert"></p>
+</dialog>
+<dialog id="personDialog" aria-labelledby="cardTitle">
+  <header class="row between"><h2 id="cardTitle">人物卡片</h2><button class="icon" data-close aria-label="取消编辑人物"><svg aria-hidden="true"><use href="#i-x"/></svg></button></header>
+  <div class="cardForm">
+    <label>姓名<input class="line" id="personName" placeholder="姓名或称呼" autocomplete="off"></label>
+    <div class="pair"><label>性别<input class="line" id="gender" placeholder="性别"></label><label>年龄<input class="line" id="age" placeholder="年龄或年龄段"></label></div>
+    <label>关系<input class="line" id="relation" placeholder="与我的关系"></label>
+    <label>介绍<textarea rows="2" class="line" id="intro" placeholder="外貌、性格或其他细节…"></textarea></label>
+    <div class="field"><span class="label">现实人物</span><div class="choices yesno" id="realPerson" aria-label="现实人物" role="group"></div></div>
   </div>
-</div>
-
-<input type="file" id="importFile" accept=".json,application/json" hidden>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
+  <footer><button class="plain danger" id="dropPerson">移除人物</button><button class="primary" id="savePerson">完成</button></footer>
+</dialog>
+<dialog id="confirm" aria-labelledby="question"><p id="question"></p><footer><button data-close class="plain" autofocus>取消</button><button id="accept" class="primary">确定</button></footer></dialog>
+<dialog id="notice" aria-labelledby="note"><p id="note"></p><footer><button data-close class="primary">知道了</button></footer></dialog>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<div id="toast" role="status" hidden></div>
 <script>
-(function () {
-  'use strict';
+'use strict';
 
-  var STORAGE_KEY = 'drema.v1';
-  var UNCATEGORIZED = '未分类';
-  var DEFAULTS = ['未分类', '噩梦', '美梦', '清醒梦'];
+const $ = id => document.getElementById(id);
+const text = value => typeof value === 'string' ? value : '';
+const array = value => Array.isArray(value) ? value : [];
+const unique = values => [...new Set(values.map(text).map(s => s.trim()).filter(Boolean))];
+const clone = obj => JSON.parse(JSON.stringify(obj));
+const uid = () => crypto.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
+function node(tag, cls, label) {
+  const el = document.createElement(tag);
+  el.className = cls;
+  el.textContent = label;
+  return el;
+}
+function button(label, cls, handler, icon) {
+  const b = node('button', cls, label);
+  b.type = 'button';
+  b.onclick = handler;
+  if (icon) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    const use = document.createElementNS(svg.namespaceURI,'use');
+    use.setAttribute('href','#i-' + icon);
+    svg.setAttribute('aria-hidden','true');
+    svg.append(use);
+    b.prepend(svg);
+  }
+  return b;
+}
+function iconBtn(label, icon, handler) {
+  const b = button('', 'icon', handler, icon);
+  b.title = label;
+  b.setAttribute('aria-label',label);
+  return b;
+}
+function notify(message) {
+  if (document.querySelector('dialog[open]')) {
+    $('note').textContent = message;
+    $('notice').showModal();
+    return;
+  }
+  clearTimeout(notify.timer);
+  $('toast').textContent = message;
+  $('toast').hidden = false;
+  notify.timer = setTimeout(() => $('toast').hidden = true,2400);
+}
+function ask(message, label, action) {
+  $('question').textContent = message;
+  $('accept').textContent = label;
+  $('accept').onclick = () => { $('confirm').close(); action(); };
+  $('confirm').showModal();
+}
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
 
-  var $ = function (sel, root) { return (root || document).querySelector(sel); };
-
-  var els = {
-    input: $('#dreamInput'),
-    save: $('#saveBtn'),
-    cancel: $('#cancelEdit'),
-    composer: $('#composer'),
-    dateField: $('#dateField'),
-    dateInput: $('#dreamDate'),
-    dateLabel: $('#dateLabel'),
-    composerChips: $('#composerChips'),
-    filterChips: $('#filterChips'),
-    list: $('#dreamList'),
-    empty: $('#emptyState'),
-    emptyTitle: $('#emptyTitle'),
-    emptyText: $('#emptyText'),
-    catModal: $('#catModal'),
-    catList: $('#catList'),
-    catAddForm: $('#catAddForm'),
-    catAddInput: $('#catAddInput'),
-    confirmModal: $('#confirmModal'),
-    confirmText: $('#confirmText'),
-    confirmOk: $('#confirmOk'),
-    confirmCancel: $('#confirmCancel'),
-    menu: $('#menu'),
-    btnMore: $('#btnMore'),
-    btnCategories: $('#btnCategories'),
-    importFile: $('#importFile'),
-    toast: $('#toast')
+// Use a separate store so that an old installation remains recoverable.
+const KEY = 'drema.v2';
+const NONE = '未分类';
+const defaults = {version:2, categories:[NONE,'噩梦','美梦','清醒梦'], moods:['令人害怕','无感','舒畅','兴奋','奇妙'], dreams:[]};
+const choices = {
+  progress:['事件发生一半醒来','事件完成','事件跳跃'],
+  repeat:['是','否'], lucid:['是','否'], fantasy:['是','否'],
+  repeatType:['事件重新发生','事件延续上次发生'],
+  realPlace:['是','否'], placeType:['完全合乎现实','出现改变'], realPerson:['是','否']
+};
+const personFields = ['personName','gender','age','relation','intro'];
+function localDate(d = new Date()) {
+  return [d.getFullYear().toString().padStart(4,'0'),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+}
+function dreamFrom(raw = {}) {
+  const created = new Date(text(raw.createdAt));
+  const createdAt = Number.isFinite(+created) ? created : new Date();
+  const date = /^\d{4}-\d\d-\d\d$/.test(raw.date) && localDate(new Date(raw.date+'T12:00:00')) === raw.date ? raw.date : localDate(createdAt);
+  const d = {
+    id:text(raw.id) || uid(), createdAt:createdAt.toISOString(), date,
+    category:text(raw.category).trim() || NONE, title:text(raw.title), place:text(raw.place),
+    content:text(raw.content), moods:unique(array(raw.moods)),
+    people:array(raw.people).filter(Boolean).map(p => ({
+      ...Object.fromEntries(personFields.map(k => [k,text(p[k])])), realPerson:p.realPerson === '是' ? '是' : '否'
+    }))
   };
-
-  var state = loadState();
-  var filter = 'all';
-  var editingId = null;
-  var draftCategory = UNCATEGORIZED;
-  var renamingCat = null;
-  var confirmCb = null;
-  var toastTimer = null;
-
-  /* ---------------- data ---------------- */
-
-  function uid() {
-    if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
-    return 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  for (const [key,values] of Object.entries(choices)) {
+    if (key === 'realPerson') continue;
+    d[key] = values.includes(raw[key]) ? raw[key] : values.includes('否') ? '否' : '';
   }
-
-  function pad2(n) { return String(n).length < 2 ? '0' + n : String(n); }
-
-  function toDateInputValue(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
-  function todayValue() { return toDateInputValue(new Date()); }
-
-  function normalize(data) {
-    var cats = [];
-    var rawCats = data && Array.isArray(data.categories) ? data.categories : [];
-    for (var i = 0; i < rawCats.length; i++) {
-      var c = rawCats[i];
-      if (typeof c !== 'string') continue;
-      c = c.trim();
-      if (!c) continue;
-      if (c.length > 12) c = c.slice(0, 12);
-      if (cats.indexOf(c) === -1) cats.push(c);
+  if (!raw.lucid && raw.category === '清醒梦') d.lucid = '是';
+  if (d.repeat !== '是') d.repeatType = '';
+  if (d.realPlace !== '是') d.placeType = '';
+  return d;
+}
+function normalize(data) {
+  if (!data || !Array.isArray(data.dreams) || data.version > 2) throw Error('format');
+  const dreams = data.dreams.map(d => {
+    if (!d || (typeof d.content !== 'string' && typeof d.title !== 'string')) throw Error('dream');
+    return dreamFrom(d);
+  });
+  const categories = unique([NONE,...array(data.categories),...dreams.map(d=>d.category)]);
+  const moods = unique(Array.isArray(data.moods) ? data.moods : defaults.moods);
+  return {version:2, categories, moods, dreams};
+}
+let state = clone(defaults), lastRaw, blocked = false;
+try {
+  lastRaw = localStorage.getItem(KEY);
+  const raw = lastRaw ?? localStorage.getItem('drema.v1');
+  if (raw !== null) state = normalize(JSON.parse(raw));
+} catch {
+  blocked = true;
+  notify('无法读取本地数据，已暂停写入以保护原记录。');
+}
+function commit(next) {
+  if (blocked) { notify('无法读取原数据，未写入。请检查浏览器存储。'); return false; }
+  try {
+    if (localStorage.getItem(KEY) !== lastRaw) {
+      notify('其他页面已更改梦簿，请复制当前内容后刷新。'); return false;
     }
-    var ui = cats.indexOf(UNCATEGORIZED);
-    if (ui === -1) cats.unshift(UNCATEGORIZED);
-    else if (ui > 0) { cats.splice(ui, 1); cats.unshift(UNCATEGORIZED); }
+    const json = JSON.stringify(next);
+    localStorage.setItem(KEY,json);
+    lastRaw = json;
+    state = next;
+    return true;
+  } catch { notify('未能保存，请检查浏览器存储权限或剩余空间。'); return false; }
+}
 
-    var dreams = [];
-    var rawDreams = data && Array.isArray(data.dreams) ? data.dreams : [];
-    for (var j = 0; j < rawDreams.length; j++) {
-      var d = rawDreams[j];
-      if (!d || typeof d.content !== 'string') continue;
-      var content = d.content.trim();
-      if (!content) continue;
-      var cat = (typeof d.category === 'string' && cats.indexOf(d.category) !== -1) ? d.category : UNCATEGORIZED;
-      var created = (typeof d.createdAt === 'string' && !isNaN(new Date(d.createdAt).getTime())) ? d.createdAt : new Date().toISOString();
-      var id = (typeof d.id === 'string' && d.id) ? d.id : uid();
-      dreams.push({ id: id, content: content, category: cat, createdAt: created });
-    }
-    return { categories: cats, dreams: dreams };
+// Sidebar and editor navigation.
+let draft = null, initial = '', filter = '';
+const mobile = matchMedia('(max-width:800px)');
+function sidebar(open) {
+  open = open && mobile.matches;
+  document.body.classList.toggle('open',open);
+  $('main').inert = open;
+  $('showSide').setAttribute('aria-expanded',open);
+  if (open) $('closeSide').focus();
+}
+$('showSide').onclick = () => sidebar(true);
+$('closeSide').onclick = $('veil').onclick = () => sidebar(false);
+mobile.addEventListener('change',() => sidebar(false));
+function renderSide() {
+  if (!state.categories.includes(filter)) filter = '';
+  $('filter').replaceChildren(new Option('全部梦境',''),...state.categories.map(c => new Option(c,c)));
+  $('filter').value = filter;
+  $('filterName').textContent = filter || '全部梦境';
+  const list = $('entries');
+  list.replaceChildren();
+  let year = String(new Date().getFullYear());
+  const entries = state.dreams.filter(d => !filter || d.category === filter)
+    .sort((a,b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
+  if (!entries.length) {
+    const empty = node('p','','暂无记录');
+    empty.id = 'empty'; list.append(empty);
   }
-
-  function loadState() {
-    try {
-      var raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return { categories: DEFAULTS.slice(), dreams: [] };
-      return normalize(JSON.parse(raw));
-    } catch (e) {
-      return { categories: DEFAULTS.slice(), dreams: [] };
+  for (const d of entries) {
+    if (d.date.slice(0,4) !== year) {
+      year = d.date.slice(0,4);
+      list.append(node('div','year',year));
     }
+    const name = d.title.trim() || d.content.trim().split('\n')[0] || '未命名的梦';
+    const b = button('','entry',() => {
+      if (d.id === draft?.id) return;
+      leave(() => editDream(d));
+    });
+    b.setAttribute('aria-current',d.id === draft?.id ? 'true':'false');
+    const t = node('time','',d.date.slice(5).replace('-','.'));
+    t.dateTime = d.date;
+    b.append(t,node('span','cut',name));
+    list.append(b);
   }
+}
+$('filter').onchange = e => { filter = e.target.value; renderSide(); };
+function readFields() {
+  for (const key of ['title','date','category','place','content']) draft[key] = $(key).value;
+}
+function dirty() {
+  if (!draft) return false;
+  readFields();
+  return JSON.stringify(draft) !== initial;
+}
+function leave(next) {
+  if (dirty()) ask('放弃这次未保存的修改？','放弃修改',next);
+  else next();
+}
+function home() {
+  draft = null;
+  sidebar(false);
+  $('editor').hidden = true;
+  $('home').hidden = false;
+  $('main').scrollTop = 0;
+  renderSide();
+  $('record').focus({preventScroll:true});
+}
+$('back').onclick = $('homeLink').onclick = () => leave(home);
+$('record').onclick = () => editDream();
+function renderCategories() {
+  $('category').replaceChildren(...state.categories.map(c => new Option(c,c)),new Option('管理分类…',''));
+  $('category').value = draft.category;
+}
+$('category').onchange = () => {
+  if (!$('category').value) {
+    $('category').value = draft.category;
+    manage('categories');
+  } else draft.category = $('category').value;
+};
+function editDream(existing) {
+  sidebar(false);
+  draft = existing ? clone(existing) : dreamFrom({category:filter || NONE});
+  initial = JSON.stringify(draft);
+  $('home').hidden = true;
+  $('editor').hidden = false;
+  $('remove').hidden = !existing;
+  for (const k of ['title','date','place','content']) $(k).value = draft[k];
+  $('symbols').hidden = true;
+  $('toggleSymbols').setAttribute('aria-expanded','false');
+  $('content').style.height = '';
+  $('content').setSelectionRange(0,0);
+  $('content').scrollTop = 0;
+  renderCategories(); renderChoices(); renderMoods(); renderPeople(); renderSide();
+  $('main').scrollTop = 0;
+  if (!mobile.matches) $('title').focus({preventScroll:true});
+}
+function save() {
+  if (!draft) return;
+  readFields();
+  if (!$('date').reportValidity()) return;
+  if (![draft.title,draft.content,draft.place].some(s => s.trim()) && !draft.people.length) {
+    notify('写下名称或一个梦境片段再保存。'); $('title').focus(); return;
+  }
+  const d = dreamFrom(draft);
+  const next = {...state, dreams:[d,...state.dreams.filter(x=>x.id!==d.id)]};
+  if (!commit(next)) return;
+  if (filter !== d.category) filter = '';
+  home(); notify('已保存');
+}
+$('save').onclick = save;
+$('remove').onclick = () => ask('删除这条梦境？删除后无法恢复。','删除',() => {
+  if (commit({...state,dreams:state.dreams.filter(d=>d.id!==draft.id)})) home();
+});
 
-  function persist() {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        version: 1,
-        categories: state.categories,
-        dreams: state.dreams
+// Conditional choices and multiple emotions.
+function press(group, value) {
+  for (const b of $(group).children) b.setAttribute('aria-pressed',b.textContent === value);
+}
+function renderChoices() {
+  for (const key of Object.keys(choices)) if (key !== 'realPerson') press(key,draft[key]);
+  $('repeatRow').hidden = draft.repeat !== '是';
+  $('placeRow').hidden = draft.realPlace !== '是';
+}
+let person, personIndex;
+for (const [key, values] of Object.entries(choices)) {
+  for (const value of values) $(key).append(button(value,'',() => {
+    if (key === 'realPerson') { person.realPerson = value; press(key,value); return; }
+    draft[key] = !values.includes('否') && draft[key] === value ? '' : value;
+    renderChoices();
+  }));
+}
+function renderMoods() {
+  const box = $('moods');
+  box.replaceChildren();
+  for (const value of unique([...state.moods,...draft.moods])) {
+    const b = button(value,'chip',() => {
+      const on = draft.moods.includes(value);
+      draft.moods = on ? draft.moods.filter(x=>x!==value) : [...draft.moods,value];
+      b.setAttribute('aria-pressed',!on);
+    });
+    b.setAttribute('aria-pressed',draft.moods.includes(value));
+    box.append(b);
+  }
+  const add = iconBtn('管理情绪','plus',()=>manage('moods'));
+  add.id = 'manageMoods'; add.className = 'add'; box.append(add);
+}
+function renderPeople() {
+  $('people').replaceChildren();
+  draft.people.forEach((p,i) => {
+    const card = button('','person',() => editPerson(i));
+    const info = [p.relation,p.gender,p.age].filter(Boolean).join(' · ');
+    card.append(node('span','cut',p.personName || '未命名人物'),node('small','',info || p.intro || (p.realPerson==='是'?'现实人物':'梦中人物')));
+    $('people').append(card);
+  });
+}
+function editPerson(index) {
+  personIndex = index;
+  person = index < 0 ? {realPerson:'否'} : clone(draft.people[index]);
+  for (const k of personFields) $(k).value = person[k] || '';
+  press('realPerson',person.realPerson);
+  $('dropPerson').hidden = index < 0;
+  $('personDialog').showModal();
+  $('personName').focus();
+}
+$('addPerson').onclick = () => editPerson(-1);
+$('savePerson').onclick = () => {
+  personFields.forEach(k => person[k] = $(k).value.trim());
+  if (!personFields.some(k=>person[k])) { $('personName').focus(); notify('请填写人物信息。'); return; }
+  if (personIndex < 0) draft.people.push(person);
+  else draft.people[personIndex] = person;
+  $('personDialog').close(); renderPeople();
+};
+$('dropPerson').onclick = () => ask('从这条梦境中移除该人物？','移除',() => {
+  draft.people.splice(personIndex,1); $('personDialog').close(); renderPeople();
+});
+
+// Insert readable text at the caret, retaining accessibility and plain-text exports.
+function insert(mark) {
+  const area = $('content');
+  const start = area.selectionStart, end = area.selectionEnd;
+  area.focus({preventScroll:true});
+  area.setSelectionRange(start,end);
+  if (!document.execCommand?.('insertText',false,mark)) area.setRangeText(mark,start,end,'end');
+  if (area.selectionEnd === area.value.length) area.scrollTop = area.scrollHeight;
+}
+for (const b of document.querySelectorAll('[data-mark]')) b.onclick = () => insert('【'+b.dataset.mark+'】');
+$('toggleSymbols').onclick = () => {
+  $('symbols').hidden = !$('symbols').hidden;
+  $('toggleSymbols').setAttribute('aria-expanded',!$('symbols').hidden);
+};
+for (const symbol of ['→','←','↔','⇒','⇔','∧','∨','¬','∴','∵','≠','≈','∞']) {
+  $('symbols').append(button(symbol,'',()=>insert(symbol)));
+}
+
+// Category changes are global. Removing an emotion only retires the option;
+// older entries keep the feeling they were recorded with.
+let group, renaming;
+function manage(key) {
+  group = key;
+  $('managerTitle').textContent = group === 'moods' ? '管理情绪' : '管理分类';
+  $('value').placeholder = group === 'moods' ? '新情绪' : '新分类';
+  $('value').setAttribute('aria-label',$('value').placeholder);
+  renderManager();
+  $('manager').showModal();
+}
+function renderManager() {
+  renaming = '';
+  $('managerError').textContent = '';
+  $('value').value = '';
+  $('commitValue').textContent = '添加';
+  const list = $('manageList');
+  list.replaceChildren();
+  for (const value of state[group]) {
+    const row = node('div','manageRow row','');
+    row.append(node('span','',value));
+    const actions = node('div','row','');
+    if (group === 'categories' && value !== NONE) {
+      actions.append(iconBtn('重命名'+value,'pen',()=> {
+        renaming = value;
+        $('value').value = value;
+        $('commitValue').textContent = '改名';
+        $('value').select();
       }));
-    } catch (e) {
-      showToast('保存失败：浏览器存储空间可能已满');
     }
-  }
-
-  function findDream(id) {
-    for (var i = 0; i < state.dreams.length; i++) if (state.dreams[i].id === id) return state.dreams[i];
-    return null;
-  }
-
-  function countOf(cat) {
-    var n = 0;
-    for (var i = 0; i < state.dreams.length; i++) if (state.dreams[i].category === cat) n++;
-    return n;
-  }
-
-  /* ---------------- dates ---------------- */
-
-  function combineDate(dateStr) {
-    var p = String(dateStr || '').split('-');
-    var now = new Date();
-    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), now.getHours(), now.getMinutes(), now.getSeconds());
-    return isNaN(d.getTime()) ? now.toISOString() : d.toISOString();
-  }
-
-  function parseDate(dateStr) {
-    var p = String(dateStr || '').split('-');
-    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
-  }
-
-  function fmtDay(iso) {
-    var d = new Date(iso);
-    if (isNaN(d.getTime())) return '';
-    var now = new Date();
-    var s = '';
-    if (d.getFullYear() !== now.getFullYear()) s += d.getFullYear() + '.';
-    s += pad2(d.getMonth() + 1) + '.' + pad2(d.getDate());
-    s += ' 周' + '日一二三四五六'.charAt(d.getDay());
-    return s;
-  }
-
-  function fmtDateLabel(value) {
-    if (!value) return '今天';
-    if (value === todayValue()) return '今天';
-    var d = parseDate(value);
-    if (isNaN(d.getTime())) return '今天';
-    var now = new Date();
-    var s = (d.getFullYear() !== now.getFullYear() ? d.getFullYear() + '年' : '') + (d.getMonth() + 1) + '月' + d.getDate() + '日';
-    return s;
-  }
-
-  function updateDateLabel() { els.dateLabel.textContent = fmtDateLabel(els.dateInput.value); }
-  function setDateInput(value) { els.dateInput.value = value || todayValue(); updateDateLabel(); }
-
-  /* ---------------- composer ---------------- */
-
-  function updateComposerHeight() {
-    els.input.style.height = 'auto';
-    els.input.style.height = els.input.scrollHeight + 'px';
-  }
-
-  function resetComposer(keepCategory) {
-    editingId = null;
-    els.input.value = '';
-    els.save.textContent = '记下';
-    els.cancel.hidden = true;
-    if (!keepCategory) draftCategory = UNCATEGORIZED;
-    setDateInput(todayValue());
-    renderComposerChips();
-    updateComposerHeight();
-  }
-
-  function setComposerFromDream(d) {
-    editingId = d.id;
-    els.input.value = d.content;
-    draftCategory = d.category;
-    setDateInput(toDateInputValue(new Date(d.createdAt)));
-    els.save.textContent = '保存';
-    els.cancel.hidden = false;
-    renderComposerChips();
-    updateComposerHeight();
-    els.input.focus();
-    var len = els.input.value.length;
-    try { els.input.setSelectionRange(len, len); } catch (e) {}
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function saveDream() {
-    var content = els.input.value.trim();
-    if (!content) {
-      els.composer.classList.remove('shake');
-      void els.composer.offsetWidth;
-      els.composer.classList.add('shake');
-      els.input.focus();
-      return;
+    if (group === 'moods' || value !== NONE) {
+      actions.append(iconBtn('删除'+value,'trash',()=> {
+        const msg = group === 'moods' ? '删除情绪「'+value+'」？已保存的梦境会保留此情绪。' : '删除分类「'+value+'」？该分类下的梦境会移到「未分类」。';
+        ask(msg,'删除',()=>updateOptions(value,''));
+      }));
     }
-    var wasEditing = editingId !== null;
-    var dateVal = els.dateInput.value || todayValue();
-    var createdAt;
-    if (wasEditing) {
-      var cur = findDream(editingId);
-      if (cur) {
-        if (toDateInputValue(new Date(cur.createdAt)) === dateVal) createdAt = cur.createdAt;
-        else createdAt = combineDate(dateVal);
-        cur.content = content;
-        cur.category = draftCategory;
-        cur.createdAt = createdAt;
-      }
-    } else {
-      createdAt = combineDate(dateVal);
-      state.dreams.push({ id: uid(), content: content, category: draftCategory, createdAt: createdAt });
+    row.append(actions); list.append(row);
+  }
+}
+function updateOptions(old, value) {
+  const next = {...state};
+  next[group] = old ? state[group].map(v => v === old ? value : v).filter(Boolean) : [...state[group],value];
+  if (group === 'categories' && old) {
+    next.dreams = state.dreams.map(d => d.category === old ? {...d,category:value||NONE} : d);
+  }
+  if (!commit(next)) return;
+  if (group === 'categories') {
+    if (old && filter === old) filter = value;
+    if (draft) {
+      if (old && draft.category === old) draft.category = value || NONE;
+      if (!old) draft.category = value;
+      renderCategories();
     }
-    persist();
-    resetComposer(true);
-    renderAll();
-    showToast(wasEditing ? '已更新' : '已记下');
+    renderSide();
+  } else if (draft) {
+    if (value && !draft.moods.includes(value)) draft.moods.push(value);
+    if (old && !state.dreams.find(d=>d.id===draft.id)?.moods.includes(old)) {
+      draft.moods = draft.moods.filter(m=>m!==old);
+    }
+    renderMoods();
   }
-
-  /* ---------------- rendering ---------------- */
-
-  function el(tag, cls, text) {
-    var n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
+  renderManager();
+  if (value && draft) $('manager').close();
+}
+$('addValue').onsubmit = e => {
+  e.preventDefault();
+  const name = $('value').value.trim();
+  if (!name || (state[group].includes(name) && name !== renaming)) {
+    $('managerError').textContent = name ? '名称已存在' : '请填写名称'; return;
   }
-
-  function renderComposerChips() {
-    els.composerChips.textContent = '';
-    var frag = document.createDocumentFragment();
-    state.categories.forEach(function (cat) {
-      var b = el('button', 'chip', cat);
-      b.type = 'button';
-      b.dataset.cat = cat;
-      b.setAttribute('aria-pressed', cat === draftCategory ? 'true' : 'false');
-      if (cat === draftCategory) b.classList.add('is-on');
-      frag.appendChild(b);
+  updateOptions(renaming,name);
+};
+$('more').onclick = () => $('menu').showModal();
+$('categories').onclick = () => { $('menu').close(); manage('categories'); };
+$('export').onclick = () => {
+  $('menu').close();
+  const blob = new Blob([JSON.stringify({...state,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'drema-'+localDate()+'.json';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+$('import').onclick = () => {
+  $('menu').close();
+  leave(()=>{ $('file').value = ''; $('file').click(); });
+};
+$('file').onchange = async () => {
+  const file = $('file').files[0];
+  if (!file) return;
+  try {
+    const data = normalize(JSON.parse(await file.text()));
+    const ids = new Set(state.dreams.map(d=>d.id));
+    const added = data.dreams.filter(d => {
+      if (ids.has(d.id)) return false;
+      ids.add(d.id); return true;
     });
-    els.composerChips.appendChild(frag);
-    window.requestAnimationFrame(refreshChipFades);
+    const next = {version:2, dreams:[...state.dreams,...added],
+      categories:unique([...state.categories,...data.categories]), moods:unique([...state.moods,...data.moods])};
+    if (commit(next)) { filter = ''; home(); notify('已导入 '+added.length+' 条新梦境'); }
+  } catch { notify('无法导入，请选择梦簿的 JSON 备份。'); }
+};
+document.addEventListener('keydown',e => {
+  if (e.isComposing || document.querySelector('dialog[open]')) return;
+  if (e.key === 'Escape') {
+    if (document.body.classList.contains('open')) sidebar(false);
+    else if (draft) leave(home);
   }
+  if (draft && (e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); save(); }
+});
+window.addEventListener('beforeunload',e => {
+  if (dirty()) { e.preventDefault(); e.returnValue = true; }
+});
 
-  function renderFilter() {
-    els.filterChips.textContent = '';
-    var frag = document.createDocumentFragment();
-
-    function addChip(value, label, count) {
-      var b = el('button', 'chip', null);
-      b.type = 'button';
-      b.dataset.filter = value;
-      b.setAttribute('aria-pressed', filter === value ? 'true' : 'false');
-      if (filter === value) b.classList.add('is-on');
-      b.appendChild(el('span', '', label));
-      b.appendChild(el('span', 'chip-count', String(count)));
-      frag.appendChild(b);
-    }
-
-    addChip('all', '全部', state.dreams.length);
-    state.categories.forEach(function (cat) { addChip(cat, cat, countOf(cat)); });
-    els.filterChips.appendChild(frag);
-    window.requestAnimationFrame(refreshChipFades);
+// Static stippled moon and its reflection. Seeded grain, painted once offline.
+function moonlight() {
+  const ctx = $('scene').getContext('2d');
+  if (!ctx) return;
+  let seed = 154;
+  const rnd = () => ((seed = (Math.imul(1664525,seed)+1013904223)>>>0) / 4294967296);
+  ctx.scale(2,2);
+  ctx.translate(410,232);
+  const glow = ctx.createRadialGradient(0,0,38,0,0,207);
+  glow.addColorStop(0,'#bdbfe51d'); glow.addColorStop(.5,'#aaaed40b'); glow.addColorStop(1,'#aaaed400');
+  ctx.fillStyle = glow; ctx.fillRect(-210,-210,420,420);
+  for (let i=0;i<145;i++) {
+    const x = (rnd()-.5)*610, y = (rnd()-.5)*330;
+    if (Math.hypot(x,y)<79 || y>86) continue;
+    const size = rnd()**4*1.6+.45;
+    ctx.fillStyle = 'rgba(217,221,255,'+(rnd()*.68*(1-Math.abs(x)/320))+')';
+    ctx.beginPath(); ctx.arc(x,y,size/2,0,Math.PI*2); ctx.fill();
   }
-
-  function dreamNode(d, index) {
-    var art = el('article', 'dream');
-    art.dataset.id = d.id;
-    art.style.animationDelay = Math.min(index, 6) * 0.03 + 's';
-
-    var meta = el('div', 'dream-meta');
-    var t = el('time', 'dream-date', fmtDay(d.createdAt));
-    var dt = new Date(d.createdAt);
-    if (!isNaN(dt.getTime())) t.dateTime = dt.toISOString();
-    meta.appendChild(t);
-    meta.appendChild(el('span', 'sep', '·'));
-    meta.appendChild(el('span', 'dream-cat', d.category));
-
-    var p = el('p', 'dream-text', d.content);
-
-    var acts = el('div', 'dream-actions');
-    var edit = el('button', 'link-btn', '编辑');
-    edit.type = 'button';
-    edit.dataset.action = 'edit';
-    var del = el('button', 'link-btn danger', '删除');
-    del.type = 'button';
-    del.dataset.action = 'delete';
-    acts.appendChild(edit);
-    acts.appendChild(del);
-
-    art.appendChild(meta);
-    art.appendChild(p);
-    art.appendChild(acts);
-    return art;
+  for (const [x,y,r] of [[-115,9,3.2],[86,-67,4.1],[144,32,2]]) {
+    ctx.fillStyle = '#d8dcf4c7'; ctx.beginPath();ctx.moveTo(x-r,y);
+    for (const [dx,dy] of [[-.18,-.2],[0,-1.45],[.18,-.2],[1,0],[.18,.2],[0,1.45],[-.18,.2]]) ctx.lineTo(x+dx*r,y+dy*r);
+    ctx.fill();
   }
-
-  function renderList() {
-    els.list.textContent = '';
-    var items = state.dreams.slice().sort(function (a, b) {
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-    });
-    if (filter !== 'all') {
-      items = items.filter(function (d) { return d.category === filter; });
-    }
-    if (!items.length) {
-      els.empty.hidden = false;
-      if (filter === 'all') {
-        els.emptyTitle.textContent = '还没有记录';
-        els.emptyText.textContent = '梦醒时，趁还记得。';
-      } else {
-        els.emptyTitle.textContent = '这个分类还是空的';
-        els.emptyText.textContent = '把梦写进「' + filter + '」吧。';
-      }
-      return;
-    }
-    els.empty.hidden = true;
-    var frag = document.createDocumentFragment();
-    items.forEach(function (d, i) { frag.appendChild(dreamNode(d, i)); });
-    els.list.appendChild(frag);
+  const radius = 67;
+  const moon = ctx.createLinearGradient(-28,-69,24,66);
+  moon.addColorStop(0,'#fcfbff');moon.addColorStop(.42,'#d4d6e3');moon.addColorStop(.87,'#818599');moon.addColorStop(1,'#424658');
+  ctx.save();ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);ctx.clip();
+  ctx.fillStyle = moon; ctx.fillRect(-70,-70,140,140);
+  for (let i=0;i<46500;i++) {
+    const x = rnd()*140-70, y = rnd()*140-70;
+    const shade = (Math.sin(x/8+Math.cos(y/6))+Math.sin(y/11+x/14)+Math.cos(Math.hypot(x-40,y+24)/4))*.035;
+    ctx.fillStyle = rnd()>.37 ? 'rgba(22,24,38,'+Math.max(0,rnd()*.31+shade)+')' : '#ffffff54';
+    ctx.fillRect(x,y,.7,.7);
   }
-
-  function updateChipFade(container) {
-    if (!container) return;
-    var maxScroll = container.scrollWidth - container.clientWidth;
-    var canScroll = maxScroll > 2;
-    container.classList.toggle('fade-left', canScroll && container.scrollLeft > 2);
-    container.classList.toggle('fade-right', canScroll && container.scrollLeft < maxScroll - 2);
+  ctx.restore();
+  for (let i=0;i<2200;i++) {
+    const t = rnd()**1.7, y = 72+t*143;
+    const near = rnd()<.49, width = near ? 64*(1-t)+24 : 299;
+    const x = (rnd()+rnd()-1)*width;
+    const length = (1+rnd()**3*31)*(1-t*.54);
+    const opacity = (.04+rnd()**2*(near ? .72 : .23))*(1-t)**1.7*(1-Math.abs(x)/width);
+    ctx.fillStyle = 'rgba(200,205,238,'+opacity+')';ctx.fillRect(x-length/2,y,length,.45+rnd()*.75);
   }
-
-  function refreshChipFades() {
-    updateChipFade(els.composerChips);
-    updateChipFade(els.filterChips);
-  }
-
-  function renderAll() {
-    renderFilter();
-    renderComposerChips();
-    renderList();
-  }
-
-  /* ---------------- category manager ---------------- */
-
-  function renderCatList() {
-    els.catList.textContent = '';
-    var frag = document.createDocumentFragment();
-
-    state.categories.forEach(function (cat) {
-      var row = el('div', 'cat-row');
-      row.dataset.cat = cat;
-
-      if (renamingCat === cat) {
-        var wrap = el('div', 'cat-edit');
-        var input = el('input', 'cat-rename');
-        input.type = 'text';
-        input.value = cat;
-        input.maxLength = 12;
-        input.dataset.role = 'rename-input';
-        input.setAttribute('aria-label', '分类名称');
-        var ok = el('button', 'cat-btn', '确定');
-        ok.type = 'button';
-        ok.dataset.action = 'save-rename';
-        var cancel = el('button', 'cat-btn', '取消');
-        cancel.type = 'button';
-        cancel.dataset.action = 'cancel-rename';
-        wrap.appendChild(input);
-        wrap.appendChild(ok);
-        wrap.appendChild(cancel);
-        row.appendChild(wrap);
-        frag.appendChild(row);
-        window.requestAnimationFrame(function () { input.focus(); input.select(); });
-        return;
-      }
-
-      row.appendChild(el('span', 'cat-name', cat));
-      row.appendChild(el('span', 'cat-count', String(countOf(cat))));
-
-      if (cat !== UNCATEGORIZED) {
-        var actions = el('div', 'cat-actions');
-        var rn = el('button', 'cat-btn', '重命名');
-        rn.type = 'button';
-        rn.dataset.action = 'rename';
-        var dl = el('button', 'cat-btn del', '删除');
-        dl.type = 'button';
-        dl.dataset.action = 'delete';
-        actions.appendChild(rn);
-        actions.appendChild(dl);
-        row.appendChild(actions);
-      }
-      frag.appendChild(row);
-    });
-
-    els.catList.appendChild(frag);
-  }
-
-  function openCatModal() {
-    renamingCat = null;
-    renderCatList();
-    els.catModal.hidden = false;
-    document.body.classList.add('modal-open');
-    var card = els.catModal.querySelector('.modal-card');
-    if (card) card.focus();
-  }
-
-  function closeCatModal() {
-    els.catModal.hidden = true;
-    renamingCat = null;
-    refreshModalLock();
-  }
-
-  function refreshModalLock() {
-    var open = !els.catModal.hidden || !els.confirmModal.hidden;
-    document.body.classList.toggle('modal-open', open);
-  }
-
-  function commitRename(oldName, newName) {
-    newName = String(newName || '').trim();
-    if (!newName) { showToast('分类名不能为空'); return; }
-    if (Array.from(newName).length > 12) { showToast('分类名最多 12 个字符'); return; }
-    if (newName !== oldName && state.categories.indexOf(newName) !== -1) { showToast('该分类已存在'); return; }
-    if (newName === oldName) { renamingCat = null; renderCatList(); return; }
-    var idx = state.categories.indexOf(oldName);
-    if (idx === -1) { renamingCat = null; renderCatList(); return; }
-    state.categories[idx] = newName;
-    state.dreams.forEach(function (d) { if (d.category === oldName) d.category = newName; });
-    if (filter === oldName) filter = newName;
-    if (draftCategory === oldName) draftCategory = newName;
-    renamingCat = null;
-    persist();
-    renderAll();
-    renderCatList();
-    showToast('已重命名');
-  }
-
-  function requestDeleteCategory(cat) {
-    if (cat === UNCATEGORIZED) { showToast('「未分类」不能删除'); return; }
-    var n = countOf(cat);
-    var msg = '删除分类「' + cat + '」？' + (n ? '这 ' + n + ' 条记录会移到「未分类」。' : '');
-    openConfirm(msg, '删除', function () {
-      var idx = state.categories.indexOf(cat);
-      if (idx !== -1) state.categories.splice(idx, 1);
-      state.dreams.forEach(function (d) { if (d.category === cat) d.category = UNCATEGORIZED; });
-      if (filter === cat) filter = 'all';
-      if (draftCategory === cat) draftCategory = UNCATEGORIZED;
-      persist();
-      renderAll();
-      renderCatList();
-      showToast('已删除分类');
-    });
-  }
-
-  /* ---------------- confirm dialog ---------------- */
-
-  function openConfirm(text, okLabel, cb) {
-    confirmCb = cb || null;
-    els.confirmText.textContent = text;
-    els.confirmOk.textContent = okLabel || '确定';
-    els.confirmModal.hidden = false;
-    document.body.classList.add('modal-open');
-    els.confirmCancel.focus();
-  }
-
-  function closeConfirm() {
-    els.confirmModal.hidden = true;
-    confirmCb = null;
-    refreshModalLock();
-  }
-
-  /* ---------------- toast ---------------- */
-
-  function showToast(msg) {
-    els.toast.textContent = msg;
-    els.toast.classList.add('show');
-    window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(function () { els.toast.classList.remove('show'); }, 1900);
-  }
-
-  /* ---------------- menu / files ---------------- */
-
-  function toggleMenu(force) {
-    var show = typeof force === 'boolean' ? force : els.menu.hidden;
-    els.menu.hidden = !show;
-    els.btnMore.setAttribute('aria-expanded', show ? 'true' : 'false');
-  }
-
-  function dateStamp() {
-    var d = new Date();
-    return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
-  }
-
-  function exportData() {
-    var payload = {
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      categories: state.categories,
-      dreams: state.dreams
-    };
-    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = 'drema-' + dateStamp() + '.json';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
-    showToast('已导出 ' + state.dreams.length + ' 条记录');
-  }
-
-  function handleImportText(raw) {
-    var data;
-    try {
-      data = JSON.parse(raw);
-    } catch (e) {
-      showToast('导入失败：不是有效的 JSON 文件');
-      return;
-    }
-    if (!data || typeof data !== 'object' || (!Array.isArray(data.dreams) && !Array.isArray(data.categories))) {
-      showToast('导入失败：文件格式不正确');
-      return;
-    }
-    var incoming = normalize(data);
-    var addedCats = 0;
-    incoming.categories.forEach(function (c) {
-      if (state.categories.indexOf(c) === -1) { state.categories.push(c); addedCats++; }
-    });
-    var added = 0;
-    incoming.dreams.forEach(function (d) {
-      var exists = state.dreams.some(function (x) { return x.id === d.id; });
-      if (!exists) {
-        state.dreams.push(d);
-        added++;
-      }
-    });
-    if (added === 0 && addedCats === 0) {
-      showToast('没有新的内容可导入');
-      return;
-    }
-    persist();
-    renderAll();
-    if (!els.catModal.hidden) renderCatList();
-    showToast('已导入 ' + added + ' 条记录');
-  }
-
-  function clearAll() {
-    if (!state.dreams.length) { showToast('还没有记录'); return; }
-    openConfirm('清空全部 ' + state.dreams.length + ' 条记录？此操作不可恢复（分类会保留）。', '清空', function () {
-      state.dreams = [];
-      editingId = null;
-      resetComposer(false);
-      persist();
-      renderAll();
-      showToast('已清空');
-    });
-  }
-
-  /* ---------------- events ---------------- */
-
-  els.input.addEventListener('input', updateComposerHeight);
-
-  [els.composerChips, els.filterChips].forEach(function (container) {
-    container.addEventListener('scroll', function () { updateChipFade(container); }, { passive: true });
-  });
-  window.addEventListener('resize', refreshChipFades);
-
-  els.save.addEventListener('click', saveDream);
-  els.cancel.addEventListener('click', function () { resetComposer(false); els.input.focus(); });
-
-  els.dateField.addEventListener('click', function () {
-    if (typeof els.dateInput.showPicker === 'function') {
-      try { els.dateInput.showPicker(); } catch (e) {}
-    }
-  });
-  els.dateInput.addEventListener('change', updateDateLabel);
-
-  els.composerChips.addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-cat]');
-    if (!b) return;
-    draftCategory = b.dataset.cat;
-    renderComposerChips();
-  });
-
-  els.filterChips.addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-filter]');
-    if (!b) return;
-    filter = b.dataset.filter;
-    renderAll();
-  });
-
-  els.list.addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-action]');
-    if (!b) return;
-    var art = b.closest('.dream');
-    if (!art) return;
-    var id = art.dataset.id;
-    if (b.dataset.action === 'edit') {
-      var d = findDream(id);
-      if (d) setComposerFromDream(d);
-    } else if (b.dataset.action === 'delete') {
-      openConfirm('删除这条记录？此操作不可恢复。', '删除', function () {
-        state.dreams = state.dreams.filter(function (x) { return x.id !== id; });
-        if (editingId === id) resetComposer(false);
-        persist();
-        renderAll();
-        showToast('已删除');
-      });
-    }
-  });
-
-  els.btnCategories.addEventListener('click', openCatModal);
-  els.catModal.querySelector('[data-close]').addEventListener('click', closeCatModal);
-  els.catModal.addEventListener('click', function (e) { if (e.target === els.catModal) closeCatModal(); });
-
-  els.catList.addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-action]');
-    if (!b) return;
-    var row = b.closest('.cat-row');
-    if (!row) return;
-    var cat = row.dataset.cat;
-    var action = b.dataset.action;
-    if (action === 'rename') {
-      renamingCat = cat;
-      renderCatList();
-    } else if (action === 'cancel-rename') {
-      renamingCat = null;
-      renderCatList();
-    } else if (action === 'save-rename') {
-      var input = row.querySelector('[data-role="rename-input"]');
-      if (input) commitRename(cat, input.value);
-    } else if (action === 'delete') {
-      requestDeleteCategory(cat);
-    }
-  });
-
-  els.catList.addEventListener('keydown', function (e) {
-    var t = e.target;
-    if (!t || !t.matches || !t.matches('[data-role="rename-input"]')) return;
-    var row = t.closest('.cat-row');
-    if (!row) return;
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      commitRename(row.dataset.cat, t.value);
-    } else if (e.key === 'Escape') {
-      e.preventDefault();
-      e.stopPropagation();
-      renamingCat = null;
-      renderCatList();
-    }
-  });
-
-  els.catAddForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var name = els.catAddInput.value.trim();
-    if (!name) { els.catAddInput.focus(); return; }
-    if (Array.from(name).length > 12) { showToast('分类名最多 12 个字符'); return; }
-    if (state.categories.indexOf(name) !== -1) { showToast('该分类已存在'); return; }
-    state.categories.push(name);
-    els.catAddInput.value = '';
-    persist();
-    renderAll();
-    renderCatList();
-    showToast('已添加分类「' + name + '」');
-  });
-
-  els.confirmOk.addEventListener('click', function () {
-    var cb = confirmCb;
-    closeConfirm();
-    if (cb) cb();
-  });
-  els.confirmCancel.addEventListener('click', closeConfirm);
-  els.confirmModal.addEventListener('click', function (e) { if (e.target === els.confirmModal) closeConfirm(); });
-
-  els.btnMore.addEventListener('click', function (e) {
-    e.stopPropagation();
-    toggleMenu();
-  });
-  els.menu.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-menu]');
-    if (!b) return;
-    toggleMenu(false);
-    var what = b.dataset.menu;
-    if (what === 'export') exportData();
-    else if (what === 'import') { els.importFile.value = ''; els.importFile.click(); }
-    else if (what === 'clear') clearAll();
-  });
-  document.addEventListener('click', function (e) {
-    if (els.menu.hidden) return;
-    if (els.menu.contains(e.target) || els.btnMore.contains(e.target)) return;
-    toggleMenu(false);
-  });
-
-  els.importFile.addEventListener('change', function () {
-    var file = els.importFile.files && els.importFile.files[0];
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function () { handleImportText(String(reader.result || '')); };
-    reader.onerror = function () { showToast('读取文件失败'); };
-    reader.readAsText(file);
-  });
-
-  document.addEventListener('keydown', function (e) {
-    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
-      e.preventDefault();
-      saveDream();
-      return;
-    }
-    if (e.key === 'Escape') {
-      if (!els.confirmModal.hidden) { closeConfirm(); return; }
-      if (!els.catModal.hidden) { closeCatModal(); return; }
-      if (!els.menu.hidden) toggleMenu(false);
-    }
-  });
-
-  /* ---------------- boot ---------------- */
-
-  setDateInput(todayValue());
-  updateComposerHeight();
-  renderAll();
-  window.requestAnimationFrame(refreshChipFades);
-}());
+}
+renderSide();
+moonlight();
 </script>
 </body>
 </html>
